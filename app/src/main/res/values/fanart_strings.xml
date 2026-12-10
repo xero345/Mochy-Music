@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- settings → integrations: the person's own free fanart.tv key, for artist logos and backgrounds when apple music has none -->
+    <string name="fanart_integration_off">Artist logos &amp; backgrounds when Apple Music has none. Add your free personal key from fanart.tv</string>
+    <string name="fanart_integration_on">Key added · artist logos &amp; backgrounds on</string>
+    <string name="fanart_key_title">fanart.tv personal API key</string>
+    <string name="fanart_key_hint">Paste your key, or leave empty to turn it off</string>
+</resources>

@@ -862,6 +862,8 @@ val PosterVisualizerKey = booleanPreferencesKey("posterVisualizer")
 val ImmersiveMotionMediaKey = booleanPreferencesKey("immersiveMotionMedia")
 /** the Immersive player's slow cover zoom and the sink back on pause; on by default, off by default on low ram phones */
 val ImmersiveCoverMotionKey = booleanPreferencesKey("immersiveCoverMotion")
+// the person's own free fanart.tv key, for artist logos and backgrounds when apple music has none; blank means off
+val FanartApiKeyKey = stringPreferencesKey("fanartApiKey")
 
 // the bedside's clock faces, swiped through sideways on the clock or picked in its sheet
 enum class BedsideClockFace { BIG, STACKED, ANALOG, COVER }

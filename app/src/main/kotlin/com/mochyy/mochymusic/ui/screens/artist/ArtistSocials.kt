@@ -143,21 +143,34 @@ internal object ArtistSocials {
         return links
     }
 
-    private suspend fun lookUp(name: String): List<ArtistSocial> {
-        // 1. find the artist: the best match, and only if its name really is this one, so a namesake's links never show
+    private val ids = LruCache<String, String>(64)
+
+    /** musicbrainz's id for the artist with exactly this name, or null when there's no sure match */
+    suspend fun musicBrainzId(name: String): String? {
+        val key = name.trim().lowercase()
+        if (key.isEmpty()) return null
+        ids.get(key)?.let { return it }
+        // the best match, and only if its name really is this one, so a namesake never shows up
         val search = ask("$Root/artist/") {
-            parameter("query", "artist:\"${name.replace("\"", "")}\"")
+            parameter("query", "artist:\"${name.trim().replace("\"", "")}\"")
             parameter("limit", "5")
         }
-        val artists = search["artists"] as? JsonArray ?: return emptyList()
+        val artists = search["artists"] as? JsonArray ?: return null
         val match = artists.asSequence()
             .mapNotNull { it as? JsonObject }
             .firstOrNull { artist ->
                 val score = (artist["score"] as? JsonPrimitive)?.intOrNull ?: 0
                 val artistName = (artist["name"] as? JsonPrimitive)?.contentOrNull.orEmpty()
-                score >= MinScore && artistName.equals(name, ignoreCase = true)
-            } ?: return emptyList()
-        val id = (match["id"] as? JsonPrimitive)?.contentOrNull ?: return emptyList()
+                score >= MinScore && artistName.equals(name.trim(), ignoreCase = true)
+            } ?: return null
+        val id = (match["id"] as? JsonPrimitive)?.contentOrNull ?: return null
+        ids.put(key, id)
+        return id
+    }
+
+    private suspend fun lookUp(name: String): List<ArtistSocial> {
+        // 1. find the artist
+        val id = musicBrainzId(name) ?: return emptyList()
 
         // 2. their links
         val artist = ask("$Root/artist/$id") { parameter("inc", "url-rels") }

@@ -91,6 +91,10 @@ class ArtistViewModel @Inject constructor(
     // a song's canvas, only looked for when Apple has no motion for the banner
     private val _canvasMotion = MutableStateFlow<String?>(null)
 
+    // fanart.tv's logo and background, only looked for when apple has no logo or still and the person added their own key
+    private val _fanart = MutableStateFlow<com.mochyy.mochymusic.ui.screens.artist.FanartArt?>(null)
+    val fanart: StateFlow<com.mochyy.mochymusic.ui.screens.artist.FanartArt?> = _fanart
+
     // null until apple and the canvas search have both answered, so the page knows whether the banner stays the bare photo
     private val _bannerLook = MutableStateFlow(ArtistPageCache.bannerLook(artistId))
     val bannerLook: StateFlow<ArtistBannerLook?> = _bannerLook
@@ -120,7 +124,7 @@ class ArtistViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
     /** the round photo from YouTube Music, the banner, motion and name logo from Apple Music */
-    val header: StateFlow<ArtistHeader?> = combine(_page, libraryArtist, _apple, _canvasMotion) { page, library, apple, canvas ->
+    val header: StateFlow<ArtistHeader?> = combine(_page, libraryArtist, _apple, _canvasMotion, _fanart) { page, library, apple, canvas, fanart ->
         val name = page?.artist?.title ?: library?.artist?.name ?: return@combine null
         val photo = page?.artist?.thumbnail ?: library?.artist?.thumbnailUrl
         ArtistHeader(
@@ -129,13 +133,14 @@ class ArtistViewModel @Inject constructor(
             avatarUrl = photo?.resize(544, 544),
             bannerUrl = apple?.previewFrameUrl?.let { appleArtworkUrl(it, 1200, 1200) }
                 ?: photo?.resize(1200, 1200)
-                ?: apple?.bannerUrl?.let { appleArtworkUrl(it, 2400, 600) },
+                ?: apple?.bannerUrl?.let { appleArtworkUrl(it, 2400, 600) }
+                ?: fanart?.backgroundUrl,
             motionUrl = apple?.motionSquareUrl ?: apple?.motionVideoUrl ?: canvas,
             logoUrl = apple?.logoUrl?.let { url ->
                 val aspect = apple?.logoAspect ?: 3f
                 appleArtworkUrl(url, 900, (900 / aspect).toInt().coerceAtLeast(1), format = "webp")
-            },
-            logoAspect = apple?.logoAspect,
+            } ?: fanart?.logoUrl,
+            logoAspect = if (apple?.logoUrl != null) apple.logoAspect else fanart?.logoAspect,
         ).also(ArtistPageCache::putHeader)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, ArtistPageCache.header(artistId))
 
@@ -177,8 +182,15 @@ class ArtistViewModel @Inject constructor(
             _apple.value = editorial
             val appleMotion = editorial?.motionSquareUrl != null || editorial?.motionVideoUrl != null
             if (!appleMotion) findCanvasMotion()
+            // apple has no logo or still for them: fanart.tv fills in, with the person's own key
+            if (editorial?.logoUrl == null || editorial.previewFrameUrl == null) {
+                val fanartKey = context.dataStore.get(com.mochyy.mochymusic.constants.FanartApiKeyKey, "")
+                if (fanartKey.isNotBlank()) {
+                    _fanart.value = withContext(Dispatchers.IO) { com.mochyy.mochymusic.ui.screens.artist.ArtistFanart.find(name, fanartKey) }
+                }
+            }
             val look = ArtistBannerLook(
-                hasStill = editorial?.previewFrameUrl != null,
+                hasStill = editorial?.previewFrameUrl != null || _fanart.value?.backgroundUrl != null,
                 hasMotion = appleMotion || _canvasMotion.value != null,
             )
             ArtistPageCache.putBannerLook(artistId, look)

@@ -96,7 +96,16 @@ internal fun CreateProfilePage(
     var cropped by remember { mutableStateOf<Uri?>(null) }
     val passcodeFocus = remember { FocusRequester() }
     val nameBringIntoView = remember { BringIntoViewRequester() }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { picked -> if (picked != null) uncropped = picked }
+    val pickContext = androidx.compose.ui.platform.LocalContext.current
+    // a gif skips the cropper, cropping would freeze it; the circle centres it anyway
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { picked ->
+        if (picked != null) scope.launch {
+            val moving = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                com.mochyy.mochymusic.ui.screens.profile.AvatarLoop.movingType(pickContext, picked) != null
+            }
+            if (moving) cropped = picked else uncropped = picked
+        }
+    }
     fun pickPhoto() {
         keyboard?.hide()
         picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))

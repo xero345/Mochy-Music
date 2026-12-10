@@ -177,10 +177,15 @@ fun SetupWizardScreen(
         history.add(if (essentials.hasOne()) Step.TutorialEditor else Step.ModulePack)
     }
 
+    val pickContext = androidx.compose.ui.platform.LocalContext.current
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { picked ->
-        if (picked != null) {
+        if (picked != null) scope.launch {
             lastPickedUri = picked
-            selectedUncroppedUri = picked
+            // a gif skips the cropper, cropping would freeze it; the circle centres it anyway
+            val moving = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                com.mochyy.mochymusic.ui.screens.profile.AvatarLoop.movingType(pickContext, picked) != null
+            }
+            if (moving) profilePicUri = picked else selectedUncroppedUri = picked
         }
     }
     fun openPhotoPicker() = photoPicker.launch(

@@ -85,7 +85,11 @@ private fun EditProfileContent(currentName: String, currentPhoto: Any?, profileI
     var saving by remember { mutableStateOf(false) }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { picked ->
-        if (picked != null) uncropped = picked
+        // a gif skips the cropper, cropping would freeze it; the circle centres it anyway
+        if (picked != null) scope.launch {
+            val moving = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { AvatarLoop.movingType(context, picked) != null }
+            if (moving) cropped = picked else uncropped = picked
+        }
     }
     fun pickPhoto() = picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
 

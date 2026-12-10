@@ -21,7 +21,7 @@ object ProfileStore {
     /** Copies [uri] into the app's files and returns the new file's path, or null if it couldn't be read. */
     fun copyPhoto(context: Context, uri: Uri): String? = runCatching {
         // a fresh name each time, so image caches never hand back the old picture
-        val file = File(context.filesDir, "$PhotoPrefix${System.currentTimeMillis()}.jpg")
+        val file = File(context.filesDir, "$PhotoPrefix${System.currentTimeMillis()}.${AvatarLoop.extensionFor(context, uri)}")
         context.contentResolver.openInputStream(uri)!!.use { input ->
             file.outputStream().use { input.copyTo(it) }
         }

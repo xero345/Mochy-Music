@@ -331,6 +331,8 @@ class App : Application(), SingletonImageLoader.Factory {
             components {
                 add(coil3.network.okhttp.OkHttpNetworkFetcherFactory(callFactory = { AppProxy.sharedClient }))
                 add(SvgDecoder.Factory())
+                // a gif or animated webp profile picture keeps moving
+                add(com.mochyy.mochymusic.ui.screens.profile.AvatarLoop.Factory)
                 add(com.mochyy.mochymusic.utils.ImageRetry)
             }
             // covers ease in as they arrive; coil skips the fade for ones already in memory, so scrolling back never flickers

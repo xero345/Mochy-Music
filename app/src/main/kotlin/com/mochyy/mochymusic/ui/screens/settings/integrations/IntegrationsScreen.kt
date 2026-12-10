@@ -10,6 +10,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.material3.Text
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
+import com.mochyy.mochymusic.constants.FanartApiKeyKey
+import com.mochyy.mochymusic.ui.component.TextFieldDialog
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
@@ -39,6 +46,8 @@ private val YouTubeMusicRed = Color(0xFFFF0000)
 private val MusicAccountsTile = Color(0xFFB5523B)
 // backup has no brand of its own, so its white cloud sits on a plain blue tile
 private val BackupBlue = Color(0xFF2F7CF6)
+// fanart.tv's own teal, behind a plain picture glyph
+private val FanartTile = Color(0xFF1FA39A)
 
 @Composable
 fun IntegrationsScreen(navController: NavController, modules: ModulesViewModel = hiltViewModel()) {
@@ -53,6 +62,20 @@ fun IntegrationsScreen(navController: NavController, modules: ModulesViewModel =
             ?: stringResource(R.string.integration_connected)
     } else {
         stringResource(R.string.module_youtube_desc)
+    }
+
+    var fanartKey by rememberPreference(FanartApiKeyKey, "")
+    var editingFanart by remember { mutableStateOf(false) }
+    if (editingFanart) {
+        TextFieldDialog(
+            title = { Text(stringResource(R.string.fanart_key_title)) },
+            placeholder = { Text(stringResource(R.string.fanart_key_hint)) },
+            initialTextFieldValue = TextFieldValue(fanartKey, TextRange(fanartKey.length)),
+            // empty is allowed, it turns the logos off again
+            isInputValid = { true },
+            onDone = { fanartKey = it.trim() },
+            onDismiss = { editingFanart = false },
+        )
     }
 
     SubSettingsScaffold(
@@ -103,6 +126,15 @@ fun IntegrationsScreen(navController: NavController, modules: ModulesViewModel =
                 description = stringResource(R.string.integration_scrobbling_desc, ScrobbleSite.LISTENBRAINZ.label),
                 icon = R.drawable.integration_listenbrainz,
                 onClick = { navController.navigate(scrobbleServiceRoute(ScrobbleSite.LISTENBRAINZ)) },
+            )
+            // the person's own fanart.tv key: logos and backgrounds for artists apple music has none for
+            IntegrationRow(
+                name = "fanart.tv",
+                description = stringResource(if (fanartKey.isBlank()) R.string.fanart_integration_off else R.string.fanart_integration_on),
+                icon = R.drawable.image,
+                iconBackground = FanartTile,
+                iconPadding = 7.dp,
+                onClick = { editingFanart = true },
             )
             IntegrationRow(
                 name = stringResource(R.string.integration_backup_name),

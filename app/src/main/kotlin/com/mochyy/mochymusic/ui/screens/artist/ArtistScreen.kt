@@ -204,7 +204,9 @@ fun ArtistScreen(
 
     val name = header?.name ?: page?.artist?.title ?: libraryArtist?.artist?.name.orEmpty()
     val photo = page?.artist?.thumbnail ?: libraryArtist?.artist?.thumbnailUrl
-    val appleStill = apple?.previewFrameUrl?.let { appleArtworkUrl(it, 1200, 1200) }
+    val fanart by viewModel.fanart.collectAsState()
+    // apple's still first; fanart.tv's background when apple has none and the person added a key
+    val appleStill = apple?.previewFrameUrl?.let { appleArtworkUrl(it, 1200, 1200) } ?: fanart?.backgroundUrl
     val shelves = remember(page) { page?.let { ArtistShelves(it.sections) } }
     val showsBio by viewModel.showsBio.collectAsState()
     val bio = if (!showsBio) null else page?.description?.takeIf { it.isNotBlank() } ?: apple?.bio?.takeIf { it.isNotBlank() }

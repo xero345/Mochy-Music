@@ -64,8 +64,8 @@ object Profiles {
     fun parkedDir(context: Context, id: String): File = File(root(context), id)
 
     // a new name for every new picture, so image caches never hand back the old one
-    fun newAvatarFile(context: Context, id: String): File =
-        File(root(context), "avatars/$id-${System.currentTimeMillis()}.jpg").apply { parentFile?.mkdirs() }
+    fun newAvatarFile(context: Context, id: String, extension: String = "jpg"): File =
+        File(root(context), "avatars/$id-${System.currentTimeMillis()}.$extension").apply { parentFile?.mkdirs() }
 
     /** removes a profile's old pictures, all of them unless one is [keep] */
     fun deleteAvatars(context: Context, id: String, keep: String? = null) {
