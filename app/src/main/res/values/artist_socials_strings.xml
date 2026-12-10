@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the artist menu's drop down of the artist's official links, found on MusicBrainz -->
+    <string name="artist_menu_socials">Socials</string>
+    <string name="artist_socials_loading">Looking for links…</string>
+    <string name="artist_socials_none">No links found</string>
+    <string name="artist_socials_failed">Couldn\'t load, tap to retry</string>
+</resources>

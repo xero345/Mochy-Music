@@ -1496,6 +1496,10 @@ class MusicService :
 
         // the artist picture and codec turn up a moment after the song starts, so discord waits for them
         currentSong.collect(scope) { publishPresence() }
+        // a status line starting to use {lyric} loads this song's lyrics now instead of at the next song
+        discordPresence.settings.map { it.usesLyrics }
+            .distinctUntilChanged()
+            .collect(scope) { publishPresence() }
         streamFacts.map { facts -> player.currentMediaItem?.mediaId?.let { facts[it] } }
             .distinctUntilChanged()
             .collect(scope) { publishPresence() }
@@ -4298,8 +4302,33 @@ class MusicService :
                 isPlaying = player.playWhenReady,
                 quality = facts?.describe(song?.format?.takeIf { !facts.fromModule }),
                 isYouTube = song?.song?.isLocal != true && metadata.localUri == null,
+                lyrics = presenceLyricsFor(metadata, presenceActive),
             ),
         )
+    }
+
+    // the {lyric} placeholder's lyrics: loaded once per song, from the same cache the lyrics page uses, and only while a status line asks for them
+    @Volatile private var presenceLyrics: com.mochyy.mochymusic.car.CarLyricLines? = null
+    private var presenceLyricsSong: String? = null
+    private var presenceLyricsJob: Job? = null
+
+    private fun presenceLyricsFor(metadata: com.mochyy.mochymusic.models.MediaMetadata, active: Boolean): com.mochyy.mochymusic.car.CarLyricLines? {
+        if (!active || !discordPresence.settings.value.usesLyrics) return null
+        presenceLyrics?.takeIf { it.mediaId == metadata.id }?.let { return it }
+        if (presenceLyricsSong != metadata.id) {
+            presenceLyricsSong = metadata.id
+            presenceLyricsJob?.cancel()
+            presenceLyricsJob = scope.launch {
+                val loaded = runCatching { com.mochyy.mochymusic.car.CarLyricsSource(database, lyricsHelper).load(metadata) }
+                    .getOrNull()?.takeIf { it.synced }
+                // still the same song: keep them and send the status again with the words in it
+                if (presenceLyricsSong == metadata.id && loaded != null) {
+                    presenceLyrics = loaded
+                    publishPresence()
+                }
+            }
+        }
+        return null
     }
 
     // true when the cache has every byte asked for, so a finished download plays offline instead of going online

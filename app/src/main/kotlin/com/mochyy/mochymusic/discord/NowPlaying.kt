@@ -20,11 +20,22 @@ data class NowPlaying(
     val quality: String?,
     /** a YouTube video id, so links can open this exact song */
     val isYouTube: Boolean,
+    /** the song's synced lyrics, only loaded while a status line uses {lyric} */
+    val lyrics: com.mochyy.mochymusic.car.CarLyricLines? = null,
 ) {
     fun positionAt(nowMs: Long): Long {
         if (!isPlaying) return positionMs
         val moved = ((nowMs - readAtMs) * speed).toLong()
         return (positionMs + moved).coerceIn(0, durationMs.coerceAtLeast(0))
+    }
+
+    /** the line being sung at [nowMs], or null before the first line, in a long instrumental gap, or with no synced lyrics */
+    fun lyricAt(nowMs: Long): String? {
+        val lines = lyrics?.takeIf { it.mediaId == mediaId && it.synced } ?: return null
+        val position = positionAt(nowMs)
+        val index = lines.lineAt(position)
+        if (index < 0 || lines.isBreak(index, position)) return null
+        return lines.lines[index].text.replace('\n', ' ').trim().ifEmpty { null }
     }
 
     fun progressAt(nowMs: Long): Float =

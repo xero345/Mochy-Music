@@ -14,9 +14,18 @@ object PresenceText {
         "{app}" to AppName,
         "{quality}" to "Format and bitrate, like OPUS · 160 kbps",
         "{apple}" to "The Apple logo (only Apple devices can show it)",
+        "{lyric}" to "The lyric line being sung right now (songs with synced lyrics; a ♪ between lines)",
     )
 
-    fun fill(template: String, track: NowPlaying): String = template
+    /** the lyric placeholder, which the service only loads lyrics for while some line uses it */
+    const val Lyric = "{lyric}"
+
+    /** what {lyric} shows between lines, in a long instrumental part, or for a song without synced lyrics */
+    private const val NoLyric = "♪"
+
+    fun fill(template: String, track: NowPlaying, nowMs: Long = System.currentTimeMillis()): String = template
+        // worked out first, so a lyric that happens to contain "{name}" isn't filled in again
+        .let { if (Lyric in it) it.replace(Lyric, track.lyricAt(nowMs) ?: NoLyric) else it }
         .replace("{name}", track.title)
         .replace("{artist}", track.artist)
         .replace("{album}", track.album.orEmpty())

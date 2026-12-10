@@ -505,6 +505,8 @@ fun ArtistScreen(
                                         Toast.makeText(context, R.string.link_copied, Toast.LENGTH_SHORT).show()
                                     }
                                 }
+                                // their instagram, x, website and the rest, folded away in a drop down of its own
+                                ArtistSocialsMenuItem(artistName = name, onDismiss = dismiss)
                             },
                         )
                     }

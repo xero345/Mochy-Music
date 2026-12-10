@@ -103,6 +103,11 @@ data class PresenceSettings(
 ) {
     val spin: SpinStyle get() = SpinStyle(spinSeconds, spinFps)
 
+    /** whether any line or button shows the lyric being sung, so the service knows to load the song's lyrics */
+    val usesLyrics: Boolean
+        get() = listOf(name, details, state, largeText, smallText, button1.text, button2.text)
+            .any { PresenceText.Lyric in it }
+
     fun writeTo(prefs: MutablePreferences) {
         prefs[EnableDiscordRPCKey] = enabled
         prefs[DiscordActivityTypeKey] = kind.prefValue
