@@ -57,6 +57,7 @@ import androidx.media3.common.Player
 import coil3.compose.AsyncImage
 import com.mochyy.mochymusic.LocalAppContentObscured
 import com.mochyy.mochymusic.LocalPlayerConnection
+import com.mochyy.mochymusic.ui.component.glassRoot
 import com.mochyy.mochymusic.constants.CanvasThumbnailAnimationKey
 import com.mochyy.mochymusic.constants.DisableVideoAutoplayKey
 import com.mochyy.mochymusic.constants.ImmersiveCoverMotionKey
@@ -109,6 +110,12 @@ internal fun ImmersivePlayerStyle(actions: StyleActions, modifier: Modifier, pre
     val (motionMedia, setMotionMedia) = rememberPreference(ImmersiveMotionMediaKey, defaultValue = !lowRam)
     val (coverMotion, setCoverMotion) = rememberPreference(ImmersiveCoverMotionKey, defaultValue = !lowRam)
     val drift = rememberCoverDrift(running = !preview && coverMotion)
+    // real liquid glass (live blur, and the lens on android 13+) unless blur is off in settings, a module look wants none, or the phone is low on memory
+    val (blurOff) = rememberPreference(com.mochyy.mochymusic.constants.DisableBlurKey, defaultValue = false)
+    val realGlass = !preview && !lowRam && !blurOff && !com.mochyy.mochymusic.ui.theme.LookTheme.noBlur &&
+        android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+    val glassState = remember { com.mochyy.mochymusic.ui.component.GlassState() }
+    val currentRealGlass by androidx.compose.runtime.rememberUpdatedState(realGlass)
     val showing = rememberStyleShowing()
     // a boolean that only flips when the player opens or closes, so reading it here doesn't recompose every frame of the slide
     val shown by remember(showing) { derivedStateOf { showing() } }
@@ -130,6 +137,8 @@ internal fun ImmersivePlayerStyle(actions: StyleActions, modifier: Modifier, pre
         modifier = modifier,
         tones = tones,
         background = {
+          // everything behind the controls is recorded once per frame, so the glass can show it blurred and bent
+          Box(Modifier.fillMaxSize().glassRoot(glassState, isActive = { currentRealGlass })) {
             Box(
                 Modifier
                     .fillMaxSize()
@@ -166,6 +175,7 @@ internal fun ImmersivePlayerStyle(actions: StyleActions, modifier: Modifier, pre
             }
             // 3. the fade that keeps everything over the picture readable
             ImmersiveShade(deep = motionUp && motionMedia, words = hasWords, paused = { paused })
+          }
         },
     ) { landscape, menuOpen, setMenuOpen ->
         val insets = styleInsets(landscape)
@@ -221,7 +231,7 @@ internal fun ImmersivePlayerStyle(actions: StyleActions, modifier: Modifier, pre
             }
             Spacer(Modifier.height(8.dp))
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                GlassTransport(size = r.dp(0.15f, 52.dp, 68.dp), enabled = !preview)
+                GlassTransport(size = r.dp(0.15f, 52.dp, 68.dp), enabled = !preview, glass = glassState.takeIf { realGlass })
             }
         }
         StyleMenu(
@@ -409,7 +419,7 @@ private fun BoxScope.ImmersiveShade(deep: Boolean, words: Boolean, paused: () ->
 
 /** previous, play or pause, and next, as glass circles in a glass pill */
 @Composable
-private fun GlassTransport(size: Dp, enabled: Boolean) {
+private fun GlassTransport(size: Dp, enabled: Boolean, glass: com.mochyy.mochymusic.ui.component.GlassState?) {
     if (com.mochyy.mochymusic.ui.utils.isTvLayout()) return
     val connection = LocalPlayerConnection.current
     val transport = connection?.uiState?.transportState?.collectAsState()?.value
@@ -417,15 +427,15 @@ private fun GlassTransport(size: Dp, enabled: Boolean) {
     val previous = remember { SkipCycleState() }
     val next = remember { SkipCycleState() }
     val small = size * 0.78f
+    LiquidGlass(glass = glass, shape = RoundedCornerShape(percent = 50), corner = size, strength = 0.7f) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .liquidGlass(RoundedCornerShape(percent = 50), strength = 0.7f)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
     ) {
         GlassButton(
             size = small,
+            glass = glass,
             enabled = enabled && transport?.canSkipPrevious == true,
             onClick = {
                 scope.launch { previous.step() }
@@ -434,6 +444,7 @@ private fun GlassTransport(size: Dp, enabled: Boolean) {
         ) { tint -> AnimatedSkipGlyph(cycle = previous, backwards = true, color = tint, width = small * 0.44f) }
         GlassButton(
             size = size,
+            glass = glass,
             enabled = enabled && connection != null,
             emphasis = true,
             onClick = {
@@ -448,6 +459,7 @@ private fun GlassTransport(size: Dp, enabled: Boolean) {
         ) { tint -> AnimatedPlayGlyph(playing = transport?.isPlaying == true, color = tint, height = size * 0.4f) }
         GlassButton(
             size = small,
+            glass = glass,
             enabled = enabled && transport?.canSkipNext == true,
             onClick = {
                 scope.launch { next.step() }
@@ -455,12 +467,14 @@ private fun GlassTransport(size: Dp, enabled: Boolean) {
             },
         ) { tint -> AnimatedSkipGlyph(cycle = next, backwards = false, color = tint, width = small * 0.44f) }
     }
+    }
 }
 
 /** one glass circle: it squishes under the finger with a springy bounce back and a small tick */
 @Composable
 private fun GlassButton(
     size: Dp,
+    glass: com.mochyy.mochymusic.ui.component.GlassState?,
     enabled: Boolean,
     onClick: () -> Unit,
     emphasis: Boolean = false,
@@ -475,8 +489,11 @@ private fun GlassButton(
         label = "glassSquish",
     )
     val tint = Color.White.copy(alpha = if (enabled) 1f else 0.35f)
-    Box(
-        contentAlignment = Alignment.Center,
+    LiquidGlass(
+        glass = glass,
+        shape = CircleShape,
+        corner = size / 2,
+        strength = if (emphasis) 1f else 0.45f,
         modifier = Modifier
             .size(size)
             .graphicsLayer {
@@ -484,7 +501,6 @@ private fun GlassButton(
                 // a touch wider than tall while pressed, like a drop of liquid pushed down
                 scaleY = squish * (if (pressed) 0.97f else 1f)
             }
-            .liquidGlass(CircleShape, strength = if (emphasis) 1f else 0.45f)
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -494,40 +510,9 @@ private fun GlassButton(
                 onClick()
             },
     ) {
-        glyph(tint)
+        Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) { glyph(tint) }
     }
 }
-
-/**
- * a liquid glass surface: a see-through fill that's brighter at the top, a thin bright rim fading toward the bottom,
- * and a soft shine in the top left like light caught on a curved edge. drawn in one pass, no blur, so it's cheap on any phone
- */
-private fun Modifier.liquidGlass(shape: Shape, strength: Float): Modifier = this
-    .clip(shape)
-    .drawBehind {
-        drawRect(
-            Brush.verticalGradient(
-                0f to Color.White.copy(alpha = 0.20f * strength + 0.06f),
-                1f to Color.White.copy(alpha = 0.05f * strength + 0.03f),
-            )
-        )
-        drawRect(
-            Brush.radialGradient(
-                colors = listOf(Color.White.copy(alpha = 0.22f * strength), Color.Transparent),
-                center = Offset(size.width * 0.28f, size.height * 0.12f),
-                radius = size.maxDimension * 0.6f,
-            )
-        )
-    }
-    .border(
-        width = 1.dp,
-        brush = Brush.verticalGradient(
-            0f to Color.White.copy(alpha = 0.55f),
-            0.5f to Color.White.copy(alpha = 0.14f),
-            1f to Color.White.copy(alpha = 0.28f),
-        ),
-        shape = shape,
-    )
 
 // ---- the drift ---------------------------------------------------------------------------
 
