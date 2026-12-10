@@ -858,6 +858,11 @@ val IpodShadowKey = booleanPreferencesKey("ipodShadow")
 /** the Poster's bars round its cover, moving with the music; off until turned on in its editor */
 val PosterVisualizerKey = booleanPreferencesKey("posterVisualizer")
 
+/** the Immersive player's music video or animated cover behind everything; on by default, off by default on low ram phones */
+val ImmersiveMotionMediaKey = booleanPreferencesKey("immersiveMotionMedia")
+/** the Immersive player's slow cover zoom and the sink back on pause; on by default, off by default on low ram phones */
+val ImmersiveCoverMotionKey = booleanPreferencesKey("immersiveCoverMotion")
+
 // the bedside's clock faces, swiped through sideways on the clock or picked in its sheet
 enum class BedsideClockFace { BIG, STACKED, ANALOG, COVER }
 

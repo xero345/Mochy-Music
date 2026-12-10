@@ -59,7 +59,7 @@ private sealed interface MediaPick {
 }
 
 /** an animated cover lookup so far: the link once found, and whether the sources are still being asked */
-private class AnimatedLookup(val url: String?, val searching: Boolean)
+internal class AnimatedLookup(val url: String?, val searching: Boolean)
 
 /** the first of [media] the song has, over the picture; [rides] slides it with the song on a swipe and [turn] spins it with a record-like cover */
 @Composable
@@ -177,7 +177,7 @@ private fun rememberMediaKinds(media: List<CoverMedia>, songIsVideo: Boolean, da
 
 // the song's animated cover, from the cache at once or from the sources in the order picked in settings
 @Composable
-private fun rememberAnimatedCover(mediaId: String, title: String, artist: String, durationSec: Int?, enabled: Boolean): AnimatedLookup {
+internal fun rememberAnimatedCover(mediaId: String, title: String, artist: String, durationSec: Int?, enabled: Boolean): AnimatedLookup {
     val context = LocalContext.current
     val wifiOnly by rememberPreference(CanvasWifiOnlyKey, defaultValue = true)
     var found by remember(mediaId, enabled) {

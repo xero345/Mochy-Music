@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the Immersive player's ••• menu switches, for turning its heavier parts off on slower phones -->
+    <string name="immersive_motion_media">Video &amp; moving covers</string>
+    <string name="immersive_cover_motion">Cover animation</string>
+</resources>
