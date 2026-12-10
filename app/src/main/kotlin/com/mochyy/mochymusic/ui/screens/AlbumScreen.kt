@@ -8,6 +8,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import com.mochyy.mochymusic.ui.screens.album.AlbumLyricsPanel
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -207,6 +210,18 @@ fun AlbumScreen(
         )
     }
 
+    // the page's extras: its title look, star ratings, the customize panel and the lyrics panel
+    val pageContext = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(Unit) {
+        com.mochyy.mochymusic.ui.screens.album.AlbumLooks.load(pageContext)
+        com.mochyy.mochymusic.ui.screens.album.SongRatings.load(pageContext)
+    }
+    val albumLooks by com.mochyy.mochymusic.ui.screens.album.AlbumLooks.all.collectAsState()
+    val songRatings by com.mochyy.mochymusic.ui.screens.album.SongRatings.all.collectAsState()
+    var customizing by remember { mutableStateOf(false) }
+    var lyricsOpen by remember { mutableStateOf(false) }
+
+    Box(Modifier.fillMaxSize()) {
     PlaylistDetailScaffold(
         sharedElementKey = "album-${viewModel.albumId}",
         coverUrl = album?.album?.thumbnailUrl,
@@ -300,6 +315,31 @@ fun AlbumScreen(
                 isSaved = album.album.bookmarkedAt != null,
                 onSaveClick = { database.query { update(album.album.toggleLike()) } },
                 onCreatorClick = { creator -> creator.artistId?.let { navController.navigate("artist/$it") } },
+                titleArt = com.mochyy.mochymusic.ui.screens.album.albumTitleArt(album.album.title, albumLooks[album.album.id]),
+                chips = albumChips(
+                    year = album.album.year,
+                    songCountText = pluralStringResource(R.plurals.n_song, filteredSongs.size, filteredSongs.size),
+                    totalSeconds = totalSeconds,
+                    explicit = album.album.explicit,
+                    explicitTag = stringResource(R.string.album_explicit_tag),
+                ),
+                actionsEnd = {
+                    Row {
+                        // the live lyrics, while a song of this album plays
+                        if (isThisAlbum) {
+                            com.mochyy.mochymusic.ui.component.detail.CircleAction(
+                                icon = R.drawable.lyrics,
+                                contentDescription = stringResource(R.string.album_lyrics_panel),
+                                onClick = { lyricsOpen = true },
+                            )
+                        }
+                        com.mochyy.mochymusic.ui.component.detail.CircleAction(
+                            icon = R.drawable.tune,
+                            contentDescription = stringResource(R.string.album_customize_title),
+                            onClick = { customizing = true },
+                        )
+                    }
+                },
             )
         }
 
@@ -358,6 +398,9 @@ fun AlbumScreen(
                         val updated = song.song.toggleLike()
                         database.query { update(updated) }
                         syncUtils.likeSong(updated)
+                    },
+                    beforeLike = {
+                        com.mochyy.mochymusic.ui.screens.album.StarRating(songId = song.id, stars = songRatings[song.id] ?: 0)
                     },
                     trailing = if (inSelectMode) {
                         { PlaylistSelectTick(checked = song.id in selection) }
@@ -432,6 +475,29 @@ fun AlbumScreen(
             Spacer(Modifier.height(50.dp))
         }
     }
+    AlbumLyricsPanel(open = lyricsOpen, onClose = { lyricsOpen = false })
+    }
+    androidx.activity.compose.BackHandler(enabled = lyricsOpen) { lyricsOpen = false }
+    if (customizing && album != null) {
+        com.mochyy.mochymusic.ui.screens.album.AlbumCustomizeSheet(
+            albumId = album.album.id,
+            title = album.album.title,
+            onDismiss = { customizing = false },
+        )
+    }
+}
+
+/** the album's facts as small tags: year, songs, length, explicit */
+private fun albumChips(year: Int?, songCountText: String, totalSeconds: Int, explicit: Boolean, explicitTag: String): List<com.mochyy.mochymusic.ui.component.detail.HeaderChip> {
+    val hours = totalSeconds / 3600
+    val minutes = (totalSeconds % 3600) / 60
+    val length = if (hours > 0) "${hours}h ${minutes}m" else "${minutes}m"
+    return listOfNotNull(
+        year?.let { com.mochyy.mochymusic.ui.component.detail.HeaderChip(it.toString()) },
+        com.mochyy.mochymusic.ui.component.detail.HeaderChip(songCountText, R.drawable.music_note),
+        com.mochyy.mochymusic.ui.component.detail.HeaderChip(length, R.drawable.timer).takeIf { totalSeconds > 0 },
+        com.mochyy.mochymusic.ui.component.detail.HeaderChip(explicitTag, R.drawable.explicit).takeIf { explicit },
+    )
 }
 
 /** "2016 · 14 songs · 52m · Explicit · OPUS 160 kbps" */

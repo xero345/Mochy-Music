@@ -983,6 +983,10 @@ fun PlaylistHeader(
     onSearchClick: (() -> Unit)? = null,
     // sits at the far end of the button row, like the library pages' grid and list switch
     actionsEnd: (@Composable () -> Unit)? = null,
+    // drawn in the title's place (an album's own logo or lettering); null keeps the plain title
+    titleArt: (@Composable () -> Unit)? = null,
+    // small rounded tags in the stats line's place (year, songs, length); null keeps the stats line
+    chips: List<HeaderChip>? = null,
 ) {
     val playlistStyle by rememberEnumPreference(PlaylistStyleKey, defaultValue = PlaylistStyle.FLOW)
     val framedCover = LocalPlaylistFramedCover.current
@@ -1071,13 +1075,17 @@ fun PlaylistHeader(
                         }
                     }
                 }
-                Text(
-                    text = title,
-                    style = if (useMinimal) PlaylistCompactTitleStyle else PlaylistTitleStyle,
-                    color = titleInk,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                if (titleArt != null) {
+                    titleArt()
+                } else {
+                    Text(
+                        text = title,
+                        style = if (useMinimal) PlaylistCompactTitleStyle else PlaylistTitleStyle,
+                        color = titleInk,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 if (creators.isNotEmpty()) {
                     Spacer(Modifier.height(3.dp))
                     CreatorRow(creators, onCreatorClick)
@@ -1086,7 +1094,10 @@ fun PlaylistHeader(
                     Spacer(Modifier.height(5.dp))
                     PlaylistDescription(description)
                 }
-                if (stats.isNotEmpty()) {
+                if (!chips.isNullOrEmpty()) {
+                    Spacer(Modifier.height(if (description.isNullOrBlank()) 8.dp else 10.dp))
+                    HeaderChipRow(chips, statsInk)
+                } else if (stats.isNotEmpty()) {
                     Spacer(Modifier.height(if (description.isNullOrBlank()) 3.dp else 6.dp))
                     Text(
                         text = stats,
@@ -1482,6 +1493,8 @@ fun PlaylistTrackRow(
     /** Optional like action; hidden when a selection-mode trailing control is present. */
     liked: Boolean? = null,
     onLikeClick: (() -> Unit)? = null,
+    /** something small just before the heart, like an album's star rating; hidden while selecting */
+    beforeLike: (@Composable () -> Unit)? = null,
 ) {
     // starts only when picking begins, so the rows of a long playlist mount without a coroutine each
     val band by com.mochyy.mochymusic.ui.utils.animateFloatOnChange(if (selected) 1f else 0f, tween(180))
@@ -1534,6 +1547,7 @@ fun PlaylistTrackRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        if (trailing == null && beforeLike != null) beforeLike()
         if (trailing == null && liked != null && onLikeClick != null) {
             Box(
                 contentAlignment = Alignment.Center,
@@ -1777,4 +1791,39 @@ fun rememberArtistThumbnail(artistId: String?, artistName: String): State<String
         }
     }
     return state
+}
+
+/** one small rounded tag under a header's title: an optional icon and a few words */
+@androidx.compose.runtime.Immutable
+data class HeaderChip(val text: String, @androidx.annotation.DrawableRes val icon: Int? = null)
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun HeaderChipRow(chips: List<HeaderChip>, ink: Color) {
+    androidx.compose.foundation.layout.FlowRow(
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp),
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp),
+    ) {
+        chips.forEach { chip ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Color.White.copy(alpha = 0.10f))
+                    .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(8.dp))
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+            ) {
+                if (chip.icon != null) {
+                    Icon(
+                        painter = painterResource(chip.icon),
+                        contentDescription = null,
+                        tint = ink,
+                        modifier = Modifier.size(12.dp),
+                    )
+                    Spacer(Modifier.width(4.dp))
+                }
+                Text(text = chip.text, style = PlaylistStatsStyle, color = ink, maxLines = 1)
+            }
+        }
+    }
 }

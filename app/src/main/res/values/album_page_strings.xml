@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the album page's customize panel, where its title becomes a logo or a chosen font -->
+    <string name="album_customize_title">Customize page</string>
+    <string name="album_customize_default">Default</string>
+    <string name="album_customize_font">Font</string>
+    <string name="album_customize_image">Image</string>
+    <string name="album_customize_change">Change</string>
+    <string name="album_customize_remove">Remove</string>
+    <string name="album_customize_size">Size</string>
+    <string name="album_customize_reset">Reset page</string>
+    <string name="album_customize_done">Done</string>
+    <!-- the live lyrics panel sliding in over the album page -->
+    <string name="album_lyrics_panel">Lyrics</string>
+    <string name="album_lyrics_none">No synced lyrics for this song</string>
+</resources>
