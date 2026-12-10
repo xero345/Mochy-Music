@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- edit profile: a banner picture behind the id card on the profile page -->
+    <string name="profile_banner_label">Banner</string>
+    <string name="profile_banner_hint">PNG, JPG or a GIF. GIFs up to 10 MB, pictures up to 25 MB</string>
+    <string name="profile_banner_remove">Remove banner</string>
+    <string name="profile_banner_too_big">That file is too big for a banner. GIFs can be up to 10 MB, pictures up to 25 MB</string>
+    <!-- the immersive player's ••• menu: the live blurred glass behind its buttons -->
+    <string name="immersive_real_glass">Liquid glass</string>
+    <!-- under an artist's name when youtube music, apple music and musicbrainz all agree it's them -->
+    <string name="artist_verified">Verified artist</string>
+</resources>

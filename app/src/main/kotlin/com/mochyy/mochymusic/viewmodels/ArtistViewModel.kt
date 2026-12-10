@@ -95,6 +95,11 @@ class ArtistViewModel @Inject constructor(
     private val _fanart = MutableStateFlow<com.mochyy.mochymusic.ui.screens.artist.FanartArt?>(null)
     val fanart: StateFlow<com.mochyy.mochymusic.ui.screens.artist.FanartArt?> = _fanart
 
+    // true once apple music and musicbrainz both know an artist by exactly this name; with youtube music's own page that's three sources agreeing
+    private val _otherSourcesAgree = MutableStateFlow(false)
+    val verified: StateFlow<Boolean> = combine(_page, _otherSourcesAgree) { page, agree -> page != null && agree }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
     // null until apple and the canvas search have both answered, so the page knows whether the banner stays the bare photo
     private val _bannerLook = MutableStateFlow(ArtistPageCache.bannerLook(artistId))
     val bannerLook: StateFlow<ArtistBannerLook?> = _bannerLook
@@ -187,6 +192,14 @@ class ArtistViewModel @Inject constructor(
                 val fanartKey = context.dataStore.get(com.mochyy.mochymusic.constants.FanartApiKeyKey, "")
                 if (fanartKey.isNotBlank()) {
                     _fanart.value = withContext(Dispatchers.IO) { com.mochyy.mochymusic.ui.screens.artist.ArtistFanart.find(name, fanartKey) }
+                }
+            }
+            // the check mark: apple's page has to be theirs by name, then musicbrainz has to know them by exactly that name too
+            val appleName = editorial?.artistName
+            if (editorial != null && (appleName.isNullOrBlank() || appleName.trim().equals(name.trim(), ignoreCase = true))) {
+                viewModelScope.launch {
+                    val id = withContext(Dispatchers.IO) { runCatching { com.mochyy.mochymusic.ui.screens.artist.ArtistSocials.musicBrainzId(name) }.getOrNull() }
+                    _otherSourcesAgree.value = id != null
                 }
             }
             val look = ArtistBannerLook(

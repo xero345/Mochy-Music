@@ -864,6 +864,10 @@ val ImmersiveMotionMediaKey = booleanPreferencesKey("immersiveMotionMedia")
 val ImmersiveCoverMotionKey = booleanPreferencesKey("immersiveCoverMotion")
 // the person's own free fanart.tv key, for artist logos and backgrounds when apple music has none; blank means off
 val FanartApiKeyKey = stringPreferencesKey("fanartApiKey")
+// the live blur and lens behind the immersive player's buttons; off falls back to the light glass
+val ImmersiveRealGlassKey = booleanPreferencesKey("immersiveRealGlass")
+// the path of the banner picture behind the id card on the profile page; blank means none
+val ProfileBannerKey = stringPreferencesKey("profileBanner")
 
 // the bedside's clock faces, swiped through sideways on the clock or picked in its sheet
 enum class BedsideClockFace { BIG, STACKED, ANALOG, COVER }

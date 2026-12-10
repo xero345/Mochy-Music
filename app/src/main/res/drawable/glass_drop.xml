@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- a drop, for the immersive player's liquid glass switch -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M12,21.5Q8.675,21.5 6.338,19.188Q4,16.875 4,13.5Q4,11.925 4.613,10.5Q5.225,9.075 6.3,8L12,2.5L17.7,8Q18.775,9.075 19.388,10.5Q20,11.925 20,13.5Q20,16.875 17.663,19.188Q15.325,21.5 12,21.5Z" />
+</vector>

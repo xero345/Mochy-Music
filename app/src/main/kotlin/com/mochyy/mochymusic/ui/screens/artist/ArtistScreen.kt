@@ -205,6 +205,7 @@ fun ArtistScreen(
     val name = header?.name ?: page?.artist?.title ?: libraryArtist?.artist?.name.orEmpty()
     val photo = page?.artist?.thumbnail ?: libraryArtist?.artist?.thumbnailUrl
     val fanart by viewModel.fanart.collectAsState()
+    val verified by viewModel.verified.collectAsState()
     // apple's still first; fanart.tv's background when apple has none and the person added a key
     val appleStill = apple?.previewFrameUrl?.let { appleArtworkUrl(it, 1200, 1200) } ?: fanart?.backgroundUrl
     val shelves = remember(page) { page?.let { ArtistShelves(it.sections) } }
@@ -389,6 +390,9 @@ fun ArtistScreen(
                             }
                             Spacer(Modifier.height(14.dp))
                             ArtistName(name = name, logoUrl = header?.logoUrl, logoAspect = header?.logoAspect)
+                            androidx.compose.animation.AnimatedVisibility(visible = verified, enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.expandVertically()) {
+                                VerifiedArtistBadge(Modifier.padding(top = 8.dp))
+                            }
                             val stats = artistStats(
                                 subscribers = page?.subscriberCountText?.takeIf { showSubscriberCount },
                                 monthly = page?.monthlyListenerCount?.takeIf { showMonthlyListeners },

@@ -815,3 +815,26 @@ internal fun ArtistHeaderBones(modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** the small check under an artist's name: youtube music, apple music and musicbrainz all agree it's really them */
+@Composable
+internal fun VerifiedArtistBadge(modifier: Modifier = Modifier) {
+    androidx.compose.foundation.layout.Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier,
+    ) {
+        androidx.compose.foundation.Image(
+            painter = androidx.compose.ui.res.painterResource(R.drawable.artist_verified),
+            contentDescription = null,
+            modifier = Modifier.size(22.dp),
+        )
+        androidx.compose.foundation.layout.Spacer(Modifier.width(7.dp))
+        Text(
+            text = androidx.compose.ui.res.stringResource(R.string.artist_verified),
+            color = Color.White,
+            fontSize = 15.sp,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            maxLines = 1,
+        )
+    }
+}

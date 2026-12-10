@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fanart.tv's round mark, redrawn as a vector from its official favicon so it stays sharp at any size -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path android:fillColor="#22B6E0" android:pathData="M24,0a24,24 0 1,1 0,48a24,24 0 1,1 0,-48z" />
+    <path android:fillColor="#228AAA" android:pathData="M25,2L30.5,16.5L45,24.5L45.5,15L41,7.5L33,3Z" />
+    <path android:fillColor="#228AAA" android:pathData="M14,23.8L27.6,15.6L31.8,34.5Z" />
+    <path android:fillColor="#228AAA" android:pathData="M2.8,18L14,23.8L3,29.5L2,26Z" />
+    <path android:strokeColor="#21252F" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M24,2A22,22 0 1,1 2.8,18" />
+    <path android:strokeColor="#21252F" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M24,2L31.8,34.5" />
+    <path android:strokeColor="#21252F" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M2.8,18L31.8,34.5" />
+    <path android:strokeColor="#21252F" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M14,23.8L27.6,15.6" />
+    <path android:strokeColor="#21252F" android:strokeWidth="1" android:strokeAlpha="0.55" android:pathData="M30.5,16.5L45,24.5" />
+    <path android:strokeColor="#21252F" android:strokeWidth="1" android:strokeAlpha="0.55" android:pathData="M3,29.5L14,23.8" />
+</vector>

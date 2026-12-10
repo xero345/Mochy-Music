@@ -46,8 +46,6 @@ private val YouTubeMusicRed = Color(0xFFFF0000)
 private val MusicAccountsTile = Color(0xFFB5523B)
 // backup has no brand of its own, so its white cloud sits on a plain blue tile
 private val BackupBlue = Color(0xFF2F7CF6)
-// fanart.tv's own teal, behind a plain picture glyph
-private val FanartTile = Color(0xFF1FA39A)
 
 @Composable
 fun IntegrationsScreen(navController: NavController, modules: ModulesViewModel = hiltViewModel()) {
@@ -131,9 +129,7 @@ fun IntegrationsScreen(navController: NavController, modules: ModulesViewModel =
             IntegrationRow(
                 name = "fanart.tv",
                 description = stringResource(if (fanartKey.isBlank()) R.string.fanart_integration_off else R.string.fanart_integration_on),
-                icon = R.drawable.image,
-                iconBackground = FanartTile,
-                iconPadding = 7.dp,
+                icon = R.drawable.integration_fanart,
                 onClick = { editingFanart = true },
             )
             IntegrationRow(

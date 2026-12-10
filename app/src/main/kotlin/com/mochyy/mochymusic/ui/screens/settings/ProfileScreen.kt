@@ -284,6 +284,8 @@ fun ProfileScreen(navController: NavController) {
     val joinedDate = if (joinedEpochDay >= 0L) LocalDate.ofEpochDay(joinedEpochDay) else LocalDate.now()
     val joinedText = stringResource(R.string.profile_joined_at, joinedDate.format(DateLong))
     val photo: Any? = profilePicUri.takeIf { it.isNotBlank() }?.let { if (it.contains("://")) it else "file://$it" }
+    // your own banner behind the card, set in edit profile
+    val bannerPath by rememberPreference(com.mochyy.mochymusic.constants.ProfileBannerKey, "")
 
     // keep the morphing card's look current if Edit Profile changes the active profile while the sheet is open
     LaunchedEffect(profileSheet.isOpen, accountName, photo, cardNumber, joinedText) {
@@ -589,6 +591,27 @@ fun ProfileScreen(navController: NavController) {
                             .giantText(giant, time, measurer, centerY = { windowHeight / 2f - rootOnScreen.y })
                             .recapDots(color = { lerp(HeaderDots, StoryDots, expand) }),
                     ) {
+                        // the banner fills the header and fades away as the card opens into the recap
+                        if (bannerPath.isNotBlank()) {
+                            val bannerAlpha = { (1f - expand * 2.5f).coerceIn(0f, 1f) }
+                            coil3.compose.AsyncImage(
+                                model = java.io.File(bannerPath),
+                                contentDescription = null,
+                                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                                modifier = Modifier.matchParentSize().graphicsLayer { alpha = bannerAlpha() },
+                            )
+                            // a soft shade top and bottom, so the greeting and the card stay readable on any picture
+                            Box(
+                                Modifier
+                                    .matchParentSize()
+                                    .graphicsLayer { alpha = bannerAlpha() }
+                                    .background(
+                                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                                            listOf(Color.Black.copy(alpha = 0.45f), Color.Black.copy(alpha = 0.1f), Color.Black.copy(alpha = 0.6f)),
+                                        ),
+                                    ),
+                            )
+                        }
                         // greeting (in the header; its scrolled-away twin lives in the top bar); on its side it heads the cards at the right
                         if (!landscape) Text(
                             text = stringResource(R.string.profile_greeting_format, stringResource(MochyGreeting.currentRes), accountName.ifBlank { stringResource(R.string.profile_greeting_fallback) }),

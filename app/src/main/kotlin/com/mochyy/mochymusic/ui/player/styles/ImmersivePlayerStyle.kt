@@ -112,7 +112,8 @@ internal fun ImmersivePlayerStyle(actions: StyleActions, modifier: Modifier, pre
     val drift = rememberCoverDrift(running = !preview && coverMotion)
     // real liquid glass (live blur, and the lens on android 13+) unless blur is off in settings, a module look wants none, or the phone is low on memory
     val (blurOff) = rememberPreference(com.mochyy.mochymusic.constants.DisableBlurKey, defaultValue = false)
-    val realGlass = !preview && !lowRam && !blurOff && !com.mochyy.mochymusic.ui.theme.LookTheme.noBlur &&
+    val (glassOn, setGlassOn) = rememberPreference(com.mochyy.mochymusic.constants.ImmersiveRealGlassKey, defaultValue = !lowRam)
+    val realGlass = !preview && glassOn && !lowRam && !blurOff && !com.mochyy.mochymusic.ui.theme.LookTheme.noBlur &&
         android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
     val glassState = remember { com.mochyy.mochymusic.ui.component.GlassState() }
     val currentRealGlass by androidx.compose.runtime.rememberUpdatedState(realGlass)
@@ -138,7 +139,7 @@ internal fun ImmersivePlayerStyle(actions: StyleActions, modifier: Modifier, pre
         tones = tones,
         background = {
           // everything behind the controls is recorded once per frame, so the glass can show it blurred and bent
-          Box(Modifier.fillMaxSize().glassRoot(glassState, isActive = { currentRealGlass })) {
+          Box(Modifier.fillMaxSize().glassRoot(glassState, isActive = { currentRealGlass && showing() })) {
             Box(
                 Modifier
                     .fillMaxSize()
@@ -247,6 +248,12 @@ internal fun ImmersivePlayerStyle(actions: StyleActions, modifier: Modifier, pre
                     active = motionMedia,
                     keepsOpen = true,
                 ) { setMotionMedia(!motionMedia) },
+                StyleMenuExtra(
+                    label = stringResource(R.string.immersive_real_glass),
+                    icon = R.drawable.glass_drop,
+                    active = glassOn,
+                    keepsOpen = true,
+                ) { setGlassOn(!glassOn) },
                 StyleMenuExtra(
                     label = stringResource(R.string.immersive_cover_motion),
                     icon = R.drawable.speed,

@@ -138,6 +138,13 @@ private fun EditProfileContent(currentName: String, currentPhoto: Any?, profileI
             Text(stringResource(R.string.profile_picture_label), color = Onb.Muted, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(12.dp))
             EditablePhoto(photo = cropped ?: currentPhoto, onClick = ::pickPhoto)
+            // the banner belongs to the open profile's own settings, so it's only offered for that one
+            if (profileId == null) {
+                Spacer(Modifier.height(24.dp))
+                Text(stringResource(R.string.profile_banner_label), color = Onb.Muted, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(12.dp))
+                ProfileBannerPicker()
+            }
             if (profile != null) {
                 Spacer(Modifier.height(24.dp))
                 PasscodeButtons(profile, popup)
