@@ -156,6 +156,21 @@ internal fun PlayerStylePreview(style: PlayerStyle) {
                 Bar(40.dp, 22.dp, Bone)
             }
         }
+        // the cover across the whole card, words in the middle, the title low down
+        PlayerStyle.IMMERSIVE -> Box(Modifier.fillMaxSize().background(ArtFill)) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.align(Alignment.CenterStart).padding(start = 12.dp),
+            ) {
+                Bar(90.dp, 8.dp)
+                Bar(70.dp, 6.dp, BoneDim)
+            }
+            Column(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 22.dp)) {
+                Bar(64.dp, 7.dp)
+                Spacer(Modifier.height(5.dp))
+                Bar(44.dp, 5.dp, BoneDim)
+            }
+        }
         PlayerStyle.LYRICS -> Column(
             verticalArrangement = Arrangement.spacedBy(7.dp),
             modifier = Modifier.fillMaxSize().padding(start = 12.dp, top = 18.dp),

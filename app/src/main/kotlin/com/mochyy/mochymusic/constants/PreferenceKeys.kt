@@ -758,6 +758,8 @@ enum class PlayerStyle(val displayName: String, val selectorName: String) {
     BEDSIDE("Bedside clock", "Big clock"),
     // the nightstand as two tiles side by side, the music on one and the lyrics or a clock on the other, each scrolled on its own
     BEDSIDE_TILES("Bedside", "Bedside"),
+    // the cover across the whole screen, slowly drifting, with the synced words and glassy controls over it
+    IMMERSIVE("Immersive", "Immersive"),
     // a look module's own player, drawn from its layout; kept last so the others keep their places, and only offered while such a module is on
     MODULE("Module", "Module");
 
@@ -796,6 +798,7 @@ enum class PlayerStyle(val displayName: String, val selectorName: String) {
             listOf(FLAGSHIP),
             listOf(TURNTABLE),
             listOf(VIDEO),
+            listOf(IMMERSIVE),
             listOf(IPOD),
             // the tiles first, the single big clock a swipe down under them
             listOf(BEDSIDE_TILES, BEDSIDE),
